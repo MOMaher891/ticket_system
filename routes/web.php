@@ -14,31 +14,20 @@ use Coderflex\LaravelTicket\Models\Label;
 app()->setLocale('ar');
 \Carbon\Carbon::setLocale('ar');
 
-// Auto-fallback demo user if session is completely empty
 function ensureAuthUser()
 {
-    if (!Auth::check()) {
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
-            [
-                'name' => 'محمد ماهر (مدير النظام)',
-                'password' => Hash::make('password'),
-                'phone' => '01012345678',
-                'role' => 'admin',
-                'project_id' => null,
-            ]
-        );
-        Auth::login($admin);
-    }
     return Auth::user();
 }
 
 // ==========================================
-// 1. AUTHENTICATION & QUICK SWITCH ROUTES
+// 1. AUTHENTICATION & GUEST ROUTES
 // ==========================================
 
 Route::get('/', function () {
-    return redirect('/tickets');
+    if (Auth::check()) {
+        return redirect('/tickets');
+    }
+    return redirect('/login');
 });
 
 Route::get('/login', function () {
@@ -70,13 +59,7 @@ Route::post('/logout', function (Request $request) {
     return redirect('/login')->with('success', 'تم تسجيل الخروج بنجاح.');
 });
 
-// Quick switch between accounts (for easy Pair-Testing between Admin & Client)
-Route::get('/switch-user/{id}', function ($id) {
-    $user = User::findOrFail($id);
-    Auth::login($user);
-    $roleName = $user->isAdmin() ? 'مدير نظام (كامل الصلاحيات)' : 'عميل (مشروع: ' . ($user->project->name ?? 'غير محدد') . ')';
-    return redirect('/tickets')->with('success', 'تم التبديل بنجاح إلى: ' . $user->name . ' — ' . $roleName);
-});
+
 
 // ==========================================
 // 2. TICKETS DASHBOARD (SCOPED BY ROLE)
@@ -137,8 +120,17 @@ $indexHandler = function (Request $request) {
     return view('index', compact('tickets', 'projects', 'categories', 'labels', 'stats', 'selectedProjectId', 'selectedStatus'));
 };
 
-Route::get('/', $indexHandler);
-Route::get('/tickets', $indexHandler);
+Route::middleware('auth')->group(function () use ($indexHandler) {
+
+    // Quick switch between accounts (for easy Pair-Testing between Admin & Client)
+    Route::get('/switch-user/{id}', function ($id) {
+        $user = User::findOrFail($id);
+        Auth::login($user);
+        $roleName = $user->isAdmin() ? 'مدير نظام (كامل الصلاحيات)' : 'عميل (مشروع: ' . ($user->project->name ?? 'غير محدد') . ')';
+        return redirect('/tickets')->with('success', 'تم التبديل بنجاح إلى: ' . $user->name . ' — ' . $roleName);
+    });
+
+    Route::get('/tickets', $indexHandler);
 
 // Create Ticket (Role-Aware)
 Route::post('/tickets', function (Request $request) {
@@ -630,3 +622,6 @@ Route::get('/attachments/{attachment}', function ($id) {
 Route::get('/tickets/{uuid}/{action}', function ($uuid) {
     return redirect('/tickets/' . $uuid);
 });
+
+});
+
