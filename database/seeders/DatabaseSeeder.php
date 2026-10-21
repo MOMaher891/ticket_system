@@ -84,6 +84,8 @@ class DatabaseSeeder extends Seeder
                 'title' => 'تعذر إتمام عملية الدفع عبر البطاقة',
                 'message' => 'مرحباً، أواجه مشكلة عند محاولة الدفع بالفيزا حيث تظهر رسالة خطأ رقم 402. أرجو المساعدة في أقرب وقت.',
                 'priority' => 'high',
+                'project_id' => $projEcommerce->id,
+                'uuid' => (string) \Illuminate\Support\Str::uuid(),
                 'status' => 'open',
                 'is_resolved' => false,
                 'is_locked' => false,
@@ -96,6 +98,13 @@ class DatabaseSeeder extends Seeder
                 'user_id' => $user->id,
                 'message' => 'تم استلام استفسارك من قبل فريق الدعم الفني، ونحن الآن نفحص السجلات وسنرد عليك خلال نصف ساعة.',
             ]);
+        }
+
+        // Final check: Update any tickets missing project_id or uuid
+        \App\Models\Ticket::whereNull('project_id')->update(['project_id' => $projEcommerce->id]);
+        foreach (\App\Models\Ticket::whereNull('uuid')->orWhere('uuid', '')->get() as $t) {
+            $t->uuid = (string) \Illuminate\Support\Str::uuid();
+            $t->save();
         }
     }
 }

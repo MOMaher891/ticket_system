@@ -213,6 +213,7 @@ Route::get('/tickets/{uuid}', function ($uuid) {
 
     $ticket = Ticket::with(['user', 'project', 'categories', 'labels', 'messages.user', 'attachments'])
         ->where('uuid', $uuid)
+        ->orWhere('id', $uuid)
         ->firstOrFail();
 
     // Security check: If client, verify project match
@@ -240,7 +241,7 @@ Route::post('/tickets/{uuid}/messages', function (Request $request, $uuid) {
         'images.*' => 'nullable|image|max:10240',
     ]);
 
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
 
     if ($user->isClient() && $ticket->project_id !== $user->project_id && $ticket->user_id !== $user->id) {
         abort(403, 'غير مصرح لك بإضافة رد على هذه التذكرة.');
@@ -280,7 +281,7 @@ Route::post('/tickets/{uuid}/messages', function (Request $request, $uuid) {
 // Update Ticket Details
 Route::post('/tickets/{uuid}/update', function (Request $request, $uuid) {
     $user = ensureAuthUser();
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
 
     $rules = [
         'title' => 'required|string|max:255',
@@ -322,7 +323,7 @@ Route::post('/tickets/{uuid}/quick-status', function (Request $request, $uuid) {
         abort(403, 'غير مصرح للعملاء بتغيير حالة التذاكر.');
     }
 
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
     $status = $request->input('status');
 
     if ($status === 'resolved') {
@@ -345,7 +346,7 @@ Route::post('/tickets/{uuid}/close', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بإغلاق التذاكر.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
     $ticket->close();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تم إغلاق التذكرة بنجاح.');
 });
@@ -355,7 +356,7 @@ Route::post('/tickets/{uuid}/reopen', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بإعادة فتح التذاكر.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
     $ticket->reopen();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تمت إعادة فتح التذكرة بنجاح.');
 });
@@ -365,14 +366,14 @@ Route::post('/tickets/{uuid}/resolve', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بتحديد التذكرة كمحلولة.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
     $ticket->markAsResolved();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تم تحديد التذكرة كمحلولة بنجاح.');
 });
 
 Route::post('/tickets/{uuid}/delete', function ($uuid) {
     $user = ensureAuthUser();
-    $ticket = Ticket::where('uuid', $uuid)->firstOrFail();
+    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
 
     // Only admin or creator can delete
     if (!$user->isAdmin() && $ticket->user_id !== $user->id) {

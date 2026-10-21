@@ -18,6 +18,19 @@ class Ticket extends BaseTicket
             }
         });
     }
+
+    /**
+     * Ensure UUID is always populated even if accessed before/without setting
+     */
+    public function getUuidAttribute($value): string
+    {
+        if (empty($value)) {
+            $value = (string) \Illuminate\Support\Str::uuid();
+            $this->attributes['uuid'] = $value;
+            $this->saveQuietly();
+        }
+        return (string) $value;
+    }
     /**
      * Relationship with Project
      */
