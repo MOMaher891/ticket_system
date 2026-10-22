@@ -181,16 +181,21 @@ Route::post('/tickets', function (Request $request) {
 
         foreach ($request->file('images') as $file) {
             if ($file->isValid()) {
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $originalName = $file->getClientOriginalName();
+                $mimeType = $file->getClientMimeType();
+                $size = $file->getSize();
+                $extension = $file->getClientOriginalExtension() ?: 'bin';
+                $filename = time() . '_' . uniqid() . '.' . $extension;
+
                 $file->move($uploadDir, $filename);
 
                 TicketAttachment::create([
                     'ticket_id' => $ticket->id,
                     'message_id' => null,
-                    'filename' => $file->getClientOriginalName(),
+                    'filename' => $originalName,
                     'path' => $filename,
-                    'mime_type' => $file->getClientMimeType(),
-                    'size' => $file->getSize(),
+                    'mime_type' => $mimeType,
+                    'size' => $size,
                 ]);
             }
         }
@@ -204,8 +209,7 @@ Route::get('/tickets/{uuid}', function ($uuid) {
     $user = ensureAuthUser();
 
     $ticket = Ticket::with(['user', 'project', 'categories', 'labels', 'messages.user', 'attachments'])
-        ->where('uuid', $uuid)
-        ->orWhere('id', $uuid)
+        ->whereIdentifier($uuid)
         ->firstOrFail();
 
     // Security check: If client, verify project match
@@ -233,7 +237,7 @@ Route::post('/tickets/{uuid}/messages', function (Request $request, $uuid) {
         'images.*' => 'nullable|image|max:10240',
     ]);
 
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
 
     if ($user->isClient() && $ticket->project_id !== $user->project_id && $ticket->user_id !== $user->id) {
         abort(403, 'غير مصرح لك بإضافة رد على هذه التذكرة.');
@@ -252,16 +256,21 @@ Route::post('/tickets/{uuid}/messages', function (Request $request, $uuid) {
 
         foreach ($request->file('images') as $file) {
             if ($file->isValid()) {
-                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $originalName = $file->getClientOriginalName();
+                $mimeType = $file->getClientMimeType();
+                $size = $file->getSize();
+                $extension = $file->getClientOriginalExtension() ?: 'bin';
+                $filename = time() . '_' . uniqid() . '.' . $extension;
+
                 $file->move($uploadDir, $filename);
 
                 TicketAttachment::create([
                     'ticket_id' => $ticket->id,
                     'message_id' => $message->id,
-                    'filename' => $file->getClientOriginalName(),
+                    'filename' => $originalName,
                     'path' => $filename,
-                    'mime_type' => $file->getClientMimeType(),
-                    'size' => $file->getSize(),
+                    'mime_type' => $mimeType,
+                    'size' => $size,
                 ]);
             }
         }
@@ -273,7 +282,7 @@ Route::post('/tickets/{uuid}/messages', function (Request $request, $uuid) {
 // Update Ticket Details
 Route::post('/tickets/{uuid}/update', function (Request $request, $uuid) {
     $user = ensureAuthUser();
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
 
     $rules = [
         'title' => 'required|string|max:255',
@@ -315,7 +324,7 @@ Route::post('/tickets/{uuid}/quick-status', function (Request $request, $uuid) {
         abort(403, 'غير مصرح للعملاء بتغيير حالة التذاكر.');
     }
 
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
     $status = $request->input('status');
 
     if ($status === 'resolved') {
@@ -338,7 +347,7 @@ Route::post('/tickets/{uuid}/close', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بإغلاق التذاكر.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
     $ticket->close();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تم إغلاق التذكرة بنجاح.');
 });
@@ -348,7 +357,7 @@ Route::post('/tickets/{uuid}/reopen', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بإعادة فتح التذاكر.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
     $ticket->reopen();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تمت إعادة فتح التذكرة بنجاح.');
 });
@@ -358,14 +367,14 @@ Route::post('/tickets/{uuid}/resolve', function ($uuid) {
     if ($user->isClient()) {
         abort(403, 'غير مصرح للعملاء بتحديد التذكرة كمحلولة.');
     }
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
     $ticket->markAsResolved();
     return redirect('/tickets/' . $ticket->uuid)->with('success', 'تم تحديد التذكرة كمحلولة بنجاح.');
 });
 
 Route::post('/tickets/{uuid}/delete', function ($uuid) {
     $user = ensureAuthUser();
-    $ticket = Ticket::where('uuid', $uuid)->orWhere('id', $uuid)->firstOrFail();
+    $ticket = Ticket::findByIdentifierOrFail($uuid);
 
     // Only admin or creator can delete
     if (!$user->isAdmin() && $ticket->user_id !== $user->id) {

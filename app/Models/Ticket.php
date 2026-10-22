@@ -13,8 +13,8 @@ class Ticket extends BaseTicket
         parent::booted();
 
         static::creating(function ($ticket) {
-            if (empty($ticket->uuid)) {
-                $ticket->uuid = (string) \Illuminate\Support\Str::uuid();
+            if (empty($ticket->attributes['uuid'])) {
+                $ticket->attributes['uuid'] = (string) \Illuminate\Support\Str::uuid();
             }
         });
     }
@@ -27,10 +27,33 @@ class Ticket extends BaseTicket
         if (empty($value)) {
             $value = (string) \Illuminate\Support\Str::uuid();
             $this->attributes['uuid'] = $value;
-            $this->saveQuietly();
+            if ($this->exists) {
+                $this->saveQuietly();
+            }
         }
         return (string) $value;
     }
+
+    /**
+     * Scope a query to find ticket by UUID or numeric ID safely without MySQL type juggling.
+     */
+    public function scopeWhereIdentifier($query, $identifier)
+    {
+        if (is_numeric($identifier)) {
+            return $query->where('id', (int) $identifier);
+        }
+
+        return $query->where('uuid', (string) $identifier);
+    }
+
+    /**
+     * Find a ticket by UUID or ID or fail
+     */
+    public static function findByIdentifierOrFail($identifier)
+    {
+        return static::whereIdentifier($identifier)->firstOrFail();
+    }
+
     /**
      * Relationship with Project
      */
