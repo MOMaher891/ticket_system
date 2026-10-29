@@ -432,7 +432,7 @@
             <button onclick="document.getElementById('new-ticket-modal').style.display='none'" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.6rem; line-height: 1;">&times;</button>
         </div>
 
-        <form action="/tickets" method="POST" enctype="multipart/form-data">
+        <form id="create-ticket-form" action="/tickets" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
             <!-- Project Selector -->
@@ -494,12 +494,18 @@
             </div>
 
             <div class="form-group">
-                <label>نص المشكلة أو الاستفسار (Message) <span style="color: #ef4444;">*</span></label>
-                <textarea name="message" rows="4" required placeholder="اشرح المشكلة بالتفصيل والخطوات المطلوبة لإعادة إنتاجها..."></textarea>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label style="margin: 0;">نص المشكلة أو الاستفسار (Message) <span style="color: #ef4444;">*</span></label>
+                    <span class="paste-shortcut-hint" style="margin: 0;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        <span>لصق مباشر <kbd>Ctrl</kbd> + <kbd>V</kbd></span>
+                    </span>
+                </div>
+                <textarea id="ticket-message-textarea" name="message" rows="4" required placeholder="اشرح المشكلة بالتفصيل... إذا نسخت لقطة شاشة يمكنك لصقها هنا مباشرة بالضغط على Ctrl + V"></textarea>
             </div>
 
             <!-- Image Upload Dropzone -->
-            <div class="form-group" style="background: rgba(12, 18, 32, 0.6); border: 2px dashed rgba(99, 102, 241, 0.35); padding: 1.5rem; border-radius: 12px; text-align: center; transition: all 0.2s ease;">
+            <div id="ticket-create-dropzone" class="form-group paste-uploader-dropzone">
                 <label style="cursor: pointer; display: block; margin: 0;">
                     <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(99, 102, 241, 0.15); color: #818cf8; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -509,9 +515,16 @@
                         </svg>
                     </div>
                     <div style="font-weight: 800; color: #fff; font-size: 0.95rem;">إرفاق لقطات الشاشة أو الصور (Screenshots)</div>
-                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">يمكنك اختيار عدة صور معاً (PNG, JPG, WebP)</div>
-                    <input type="file" name="images[]" multiple accept="image/*" style="margin-top: 12px; font-size: 0.85rem;" />
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">يمكنك اختيار عدة صور معاً أو سحبها وإفلاتها هنا</div>
+                    <div class="paste-shortcut-hint" style="margin-top: 8px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                        <span>إذا كنت عاملاً نسخ لصورة، الصقها فوراً بـ <kbd>Ctrl</kbd> + <kbd>V</kbd> دون حفظها</span>
+                    </div>
+                    <input id="ticket-create-images-input" type="file" name="images[]" multiple accept="image/*" style="margin-top: 12px; font-size: 0.85rem;" />
                 </label>
+
+                <!-- Previews Container -->
+                <div id="ticket-create-preview-list" class="image-previews-container" style="display: none;"></div>
             </div>
 
             <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 2rem; border-top: 1px solid var(--border-subtle); padding-top: 1.25rem;">
@@ -554,6 +567,17 @@
                 if (noMatchRow) {
                     noMatchRow.style.display = (visibleCount === 0 && query !== '') ? '' : 'none';
                 }
+            });
+        }
+
+        // Initialize Image Paste & Drop for Create Ticket Form
+        if (typeof window.initImagePaster === 'function') {
+            window.initImagePaster({
+                formSelector: '#create-ticket-form',
+                inputSelector: '#ticket-create-images-input',
+                textareaSelector: '#ticket-message-textarea',
+                dropzoneSelector: '#ticket-create-dropzone',
+                previewContainerSelector: '#ticket-create-preview-list'
             });
         }
     });

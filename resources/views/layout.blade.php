@@ -763,6 +763,174 @@
             color: var(--text-muted);
             background: rgba(6, 9, 17, 0.4);
         }
+
+        /* ========================================================
+           Image Paste, Drag & Drop, and Preview Gallery
+        ======================================================== */
+        .paste-uploader-dropzone {
+            background: rgba(12, 18, 32, 0.6);
+            border: 2px dashed rgba(99, 102, 241, 0.35);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .paste-uploader-dropzone:hover,
+        .paste-uploader-dropzone.drag-over {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.1);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.25);
+        }
+
+        textarea.drag-over {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3) !important;
+        }
+
+        .paste-shortcut-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .paste-shortcut-hint kbd {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.72rem;
+            font-family: inherit;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+        }
+
+        .image-previews-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .image-preview-card {
+            position: relative;
+            width: 100px;
+            height: 95px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #090e1a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            animation: previewPopIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .image-preview-card:hover {
+            transform: translateY(-2px);
+            border-color: #818cf8;
+        }
+
+        .image-preview-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .image-preview-card .remove-preview-btn {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.9);
+            color: #ffffff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            line-height: 1;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .image-preview-card .remove-preview-btn:hover {
+            background: #dc2626;
+            transform: scale(1.15);
+        }
+
+        .image-preview-card .preview-size-tag {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 70%, transparent 100%);
+            color: #cbd5e1;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 8px 4px 3px 4px;
+            text-align: center;
+            pointer-events: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .paste-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.5);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(99, 102, 241, 0.3);
+            z-index: 9999;
+            transform: translateY(30px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .paste-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @keyframes previewPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.85);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
     </style>
 </head>
 
@@ -984,6 +1152,245 @@
         });
     </script>
     @endif
+
+    <script>
+        // Global Image Paste & Drag-and-Drop Uploader Component
+        window.initImagePaster = function(config) {
+            const {
+                formSelector,
+                inputSelector,
+                textareaSelector,
+                dropzoneSelector,
+                previewContainerSelector,
+                statusLabelSelector
+            } = config;
+
+            const form = document.querySelector(formSelector);
+            if (!form) return null;
+
+            const fileInput = form.querySelector(inputSelector);
+            const textarea = form.querySelector(textareaSelector);
+            const dropzone = form.querySelector(dropzoneSelector);
+            const previewContainer = form.querySelector(previewContainerSelector);
+            const statusLabel = statusLabelSelector ? form.querySelector(statusLabelSelector) : null;
+
+            if (!fileInput) return null;
+
+            let filesList = [];
+
+            function showToast(message, isError = false) {
+                let toast = document.getElementById('paste-toast-notification');
+                if (!toast) {
+                    toast = document.createElement('div');
+                    toast.id = 'paste-toast-notification';
+                    toast.className = 'paste-toast';
+                    document.body.appendChild(toast);
+                }
+                toast.style.borderColor = isError ? 'rgba(239, 68, 68, 0.6)' : 'rgba(99, 102, 241, 0.6)';
+                toast.innerHTML = (isError ? '⚠️ ' : '📸 ') + message;
+                toast.classList.add('show');
+                clearTimeout(toast._timeout);
+                toast._timeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3200);
+            }
+
+            function syncInput() {
+                try {
+                    const dt = new DataTransfer();
+                    filesList.forEach(file => dt.items.add(file));
+                    fileInput.files = dt.files;
+                } catch (e) {
+                    console.error('DataTransfer sync error:', e);
+                }
+
+                if (statusLabel) {
+                    if (filesList.length > 0) {
+                        statusLabel.innerText = `${filesList.length} صور تم تحديدها`;
+                    } else {
+                        statusLabel.innerText = 'إرفاق صور مع الرد (Screenshots)';
+                    }
+                }
+            }
+
+            function renderPreviews() {
+                if (!previewContainer) return;
+                previewContainer.innerHTML = '';
+
+                if (filesList.length === 0) {
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+
+                previewContainer.style.display = 'flex';
+
+                filesList.forEach((file, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'image-preview-card';
+
+                    const img = document.createElement('img');
+                    img.src = URL.createObjectURL(file);
+                    img.onload = () => URL.revokeObjectURL(img.src);
+                    img.alt = file.name;
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'remove-preview-btn';
+                    removeBtn.innerHTML = '&times;';
+                    removeBtn.title = 'حذف الصورة';
+                    removeBtn.onclick = (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        filesList.splice(index, 1);
+                        syncInput();
+                        renderPreviews();
+                    };
+
+                    const sizeTag = document.createElement('div');
+                    sizeTag.className = 'preview-size-tag';
+                    const sizeKb = (file.size / 1024).toFixed(0);
+                    sizeTag.innerText = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+
+                    card.appendChild(img);
+                    card.appendChild(removeBtn);
+                    card.appendChild(sizeTag);
+                    previewContainer.appendChild(card);
+                });
+            }
+
+            let lastPasteTimestamp = 0;
+
+            function addFiles(newFiles) {
+                let addedCount = 0;
+                Array.from(newFiles).forEach(file => {
+                    if (!file.type.startsWith('image/')) {
+                        showToast(`الملف "${file.name}" ليس صورة صالحة`, true);
+                        return;
+                    }
+                    if (file.size > 10 * 1024 * 1024) {
+                        showToast(`الصورة "${file.name}" أكبر من الحد الأقصى (10 ميجابايت)`, true);
+                        return;
+                    }
+                    // Prevent duplicate entries (same name/size or identical size added within 3 seconds)
+                    const isDup = filesList.some(f =>
+                        (f.name === file.name && f.size === file.size) ||
+                        (f.size === file.size && Math.abs((f.lastModified || 0) - (file.lastModified || 0)) < 3000)
+                    );
+                    if (!isDup) {
+                        filesList.push(file);
+                        addedCount++;
+                    }
+                });
+
+                if (addedCount > 0) {
+                    syncInput();
+                    renderPreviews();
+                }
+                return addedCount;
+            }
+
+            // Handle Clipboard Paste
+            function handlePaste(e) {
+                const now = Date.now();
+                if (now - lastPasteTimestamp < 350) {
+                    return;
+                }
+
+                const clipboard = e.clipboardData;
+                if (!clipboard) return;
+
+                let pastedImages = [];
+
+                // 1. Check clipboard.files first (files copied from desktop/file manager)
+                if (clipboard.files && clipboard.files.length > 0) {
+                    for (let i = 0; i < clipboard.files.length; i++) {
+                        const file = clipboard.files[i];
+                        if (file.type.startsWith('image/')) {
+                            pastedImages.push(file);
+                        }
+                    }
+                }
+
+                // 2. If no files, check clipboard.items (screenshots / copied images)
+                if (pastedImages.length === 0 && clipboard.items && clipboard.items.length > 0) {
+                    for (let i = 0; i < clipboard.items.length; i++) {
+                        const item = clipboard.items[i];
+                        if (item.type.indexOf('image') !== -1) {
+                            const blob = item.getAsFile();
+                            if (blob) {
+                                const pad = (n) => String(n).padStart(2, '0');
+                                const d = new Date();
+                                const timeStr = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+                                const ext = blob.type.split('/')[1] || 'png';
+                                const newFile = new File([blob], `screenshot_${timeStr}.${ext}`, {
+                                    type: blob.type,
+                                    lastModified: d.getTime()
+                                });
+                                pastedImages.push(newFile);
+                                // Prevent taking multiple format representations of the same screenshot
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (pastedImages.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    lastPasteTimestamp = now;
+                    addFiles(pastedImages);
+                    showToast('تم لصق لقطة الشاشة من الحافظة بنجاح! 📸');
+                }
+            }
+
+            // Attach paste listener ONLY to the form (paste event bubbles from textarea/inputs)
+            form.addEventListener('paste', handlePaste);
+
+            // Listen for native file input browse selection
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    addFiles(e.target.files);
+                }
+            });
+
+            // Drag and Drop
+            const dragTargets = [dropzone, textarea].filter(Boolean);
+            dragTargets.forEach(target => {
+                target.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (dropzone) dropzone.classList.add('drag-over');
+                    if (textarea) textarea.classList.add('drag-over');
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    target.addEventListener(eventName, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (dropzone) dropzone.classList.remove('drag-over');
+                        if (textarea) textarea.classList.remove('drag-over');
+                    });
+                });
+
+                target.addEventListener('drop', (e) => {
+                    if (e.dataTransfer && e.dataTransfer.files) {
+                        const count = addFiles(e.dataTransfer.files);
+                        if (count > 0) {
+                            showToast(`تمت إضافة ${count} صورة بنجاح 📁`);
+                        }
+                    }
+                });
+            });
+
+            return {
+                reset: () => {
+                    filesList = [];
+                    syncInput();
+                    renderPreviews();
+                }
+            };
+        };
+    </script>
 </body>
 
 </html>

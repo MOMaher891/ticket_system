@@ -230,12 +230,22 @@
 <!-- Add Reply Form -->
 <div class="card" style="padding: 2rem;">
     <h3 style="font-size: 1.25rem; font-weight: 800; color: #fff; margin-bottom: 1.25rem;">إضافة رد على التذكرة</h3>
-    <form action="/tickets/{{ $ticket->uuid }}/messages" method="POST" enctype="multipart/form-data">
+    <form id="reply-ticket-form" action="/tickets/{{ $ticket->uuid }}/messages" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
-        <div class="form-group">
-            <textarea name="message" rows="4" required placeholder="اكتب ردك أو التحديث بخصوص هذه التذكرة..."></textarea>
+        <div class="form-group" style="margin-bottom: 0.5rem;">
+            <textarea id="reply-message-textarea" name="message" rows="4" required placeholder="اكتب ردك أو التحديث بخصوص هذه التذكرة... يمكنك لصق لقطة الشاشة مباشرة هنا (Ctrl + V) دون الحاجة لحفظها أولاً"></textarea>
         </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span class="paste-shortcut-hint">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                <span>إذا نسخت صورة، اضغط <kbd>Ctrl</kbd> + <kbd>V</kbd> في أي مكان داخل هذا المربع للصقها فوراً</span>
+            </span>
+        </div>
+
+        <!-- Previews Container for Pasted/Selected Images -->
+        <div id="reply-images-preview" class="image-previews-container" style="display: none; margin-bottom: 1.25rem;"></div>
 
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
             <!-- File Attachment Field -->
@@ -243,8 +253,8 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
                 </svg>
-                <span>إرفاق صور مع الرد (Screenshots)</span>
-                <input type="file" name="images[]" multiple accept="image/*" style="display: none;" onchange="this.parentElement.querySelector('span').innerText = this.files.length + ' صور تم تحديدها'" />
+                <span id="reply-attach-label-text">إرفاق صور مع الرد (Screenshots)</span>
+                <input id="reply-images-input" type="file" name="images[]" multiple accept="image/*" style="display: none;" />
             </label>
 
             <button type="submit" class="btn btn-primary" style="padding: 10px 28px;">
@@ -339,4 +349,19 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof window.initImagePaster === 'function') {
+            window.initImagePaster({
+                formSelector: '#reply-ticket-form',
+                inputSelector: '#reply-images-input',
+                textareaSelector: '#reply-message-textarea',
+                dropzoneSelector: '#reply-message-textarea',
+                previewContainerSelector: '#reply-images-preview',
+                statusLabelSelector: '#reply-attach-label-text'
+            });
+        }
+    });
+</script>
 @endsection
