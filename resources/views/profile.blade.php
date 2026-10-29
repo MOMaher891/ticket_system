@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'الملف الشخصي - Laravel Ticket')
+@section('title', 'الملف الشخصي - CodeFlow Ticket')
 
 @section('content')
 <div style="max-width: 650px; margin: 0 auto;">
@@ -25,13 +25,13 @@
                     <h3 style="font-size: 1.2rem; font-weight: 800; color: #fff;">{{ auth()->user()->name }}</h3>
                     <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
                         @if(auth()->user()->isAdmin())
-                            <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);">
-                                👑 مدير نظام (كامل الصلاحيات)
-                            </span>
+                        <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);">
+                            👑 مدير نظام (كامل الصلاحيات)
+                        </span>
                         @else
-                            <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
-                                👤 عميل مشروع: {{ auth()->user()->project->name ?? 'غير محدد' }}
-                            </span>
+                        <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
+                            👤 عميل مشروع: {{ auth()->user()->project->name ?? 'غير محدد' }}
+                        </span>
                         @endif
                     </div>
                 </div>

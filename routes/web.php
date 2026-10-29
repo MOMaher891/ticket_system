@@ -14,9 +14,11 @@ use Coderflex\LaravelTicket\Models\Label;
 app()->setLocale('ar');
 \Carbon\Carbon::setLocale('ar');
 
-function ensureAuthUser()
-{
-    return Auth::user();
+if (!function_exists('ensureAuthUser')) {
+    function ensureAuthUser()
+    {
+        return Auth::user();
+    }
 }
 
 // ==========================================
@@ -93,6 +95,15 @@ $indexHandler = function (Request $request) {
         }
     }
 
+    // Search by UUID reference code or problem title
+    $search = trim($request->query('search', ''));
+    if ($search !== '') {
+        $query->where(function ($q) use ($search) {
+            $q->where('uuid', 'like', "%{$search}%")
+              ->orWhere('title', 'like', "%{$search}%");
+        });
+    }
+
     $tickets = $query->latest()->get();
 
     // Available projects for the current user
@@ -117,17 +128,48 @@ $indexHandler = function (Request $request) {
         'resolved' => (clone $statsBase)->where('is_resolved', true)->count(),
     ];
 
-    return view('index', compact('tickets', 'projects', 'categories', 'labels', 'stats', 'selectedProjectId', 'selectedStatus'));
+    return view('index', compact('tickets', 'projects', 'categories', 'labels', 'stats', 'selectedProjectId', 'selectedStatus', 'search'));
 };
 
 Route::middleware('auth')->group(function () use ($indexHandler) {
 
-    // Quick switch between accounts (for easy Pair-Testing between Admin & Client)
+    // Quick switch between accounts (Protected: Admins or Active Impersonators only)
     Route::get('/switch-user/{id}', function ($id) {
-        $user = User::findOrFail($id);
-        Auth::login($user);
-        $roleName = $user->isAdmin() ? 'مدير نظام (كامل الصلاحيات)' : 'عميل (مشروع: ' . ($user->project->name ?? 'غير محدد') . ')';
-        return redirect('/tickets')->with('success', 'تم التبديل بنجاح إلى: ' . $user->name . ' — ' . $roleName);
+        $currentUser = Auth::user();
+        $isImpersonating = session()->has('impersonated_by');
+
+        // Security check: Only Admins or users currently in an impersonation session can switch
+        if (!$currentUser->isAdmin() && !$isImpersonating) {
+            abort(403, 'غير مصرح لك بتبديل الحسابات.');
+        }
+
+        $targetUser = User::findOrFail($id);
+
+        // If an admin is switching to a client, save original admin ID
+        if ($currentUser->isAdmin() && !$isImpersonating && $targetUser->id !== $currentUser->id) {
+            session()->put('impersonated_by', $currentUser->id);
+        }
+
+        // If switching back to an admin account, clear the impersonation flag
+        if ($targetUser->isAdmin()) {
+            session()->forget('impersonated_by');
+        }
+
+        Auth::login($targetUser);
+        $roleName = $targetUser->isAdmin() ? 'مدير نظام (كامل الصلاحيات)' : 'عميل (مشروع: ' . ($targetUser->project->name ?? 'غير محدد') . ')';
+        return redirect('/tickets')->with('success', 'تم التبديل بنجاح إلى: ' . $targetUser->name . ' — ' . $roleName);
+    });
+
+    Route::get('/switch-user-back', function () {
+        if (!session()->has('impersonated_by')) {
+            return redirect('/tickets');
+        }
+
+        $adminId = session()->pull('impersonated_by');
+        $admin = User::findOrFail($adminId);
+        Auth::login($admin);
+
+        return redirect('/tickets')->with('success', 'تمت العودة بنجاح إلى حساب المدير: ' . $admin->name);
     });
 
     Route::get('/tickets', $indexHandler);

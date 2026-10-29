@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'إدارة المشاريع - Laravel Ticket')
+@section('title', 'إدارة المشاريع - CodeFlow Ticket')
 
 @section('content')
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 2.25rem;">
@@ -77,86 +77,86 @@
     </div>
 
     @if($projects->isEmpty())
-        <div style="padding: 4rem 1rem; text-align: center;">
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">لا توجد مشاريع مضافة حالياً.</p>
-            <button onclick="document.getElementById('new-project-modal').style.display='flex'" class="btn btn-primary">
-                + إضافة أول مشروع
-            </button>
-        </div>
+    <div style="padding: 4rem 1rem; text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">لا توجد مشاريع مضافة حالياً.</p>
+        <button onclick="document.getElementById('new-project-modal').style.display='flex'" class="btn btn-primary">
+            + إضافة أول مشروع
+        </button>
+    </div>
     @else
-        <div style="overflow-x: auto;">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 130px;">كود المشروع</th>
-                        <th style="width: 200px;">اسم المشروع</th>
-                        <th style="width: 280px;">الوصف</th>
-                        <th style="width: 220px;">إحصائيات التذاكر</th>
-                        <th style="width: 120px;">تاريخ الإنشاء</th>
-                        <th style="width: 180px; text-align: left;">إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($projects as $proj)
-                        <tr>
-                            <td>
-                                <span style="font-family: 'JetBrains Mono', monospace; background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.3); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;">
-                                    {{ $proj->code }}
-                                </span>
-                            </td>
-                            <td>
-                                <div style="font-weight: 800; color: #fff; font-size: 1rem;">
-                                    {{ $proj->name }}
-                                </div>
-                            </td>
-                            <td style="color: var(--text-muted); font-size: 0.88rem; max-width: 300px;">
-                                {{ $proj->description ?: '— بدون وصف —' }}
-                            </td>
-                            <td>
-                                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                                    <span style="background: rgba(255, 255, 255, 0.05); color: #e2e8f0; border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
-                                        إجمالي: {{ $proj->tickets_count }}
-                                    </span>
-                                    @if($proj->open_tickets_count > 0)
-                                        <span style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
-                                            {{ $proj->open_tickets_count }} مفتوحة
-                                        </span>
-                                    @endif
-                                    @if($proj->resolved_tickets_count > 0)
-                                        <span style="background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
-                                            {{ $proj->resolved_tickets_count }} تم حلها
-                                        </span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td>
-                                <span style="color: var(--text-muted); font-size: 0.82rem;">
-                                    {{ $proj->created_at ? $proj->created_at->format('Y-m-d') : '—' }}
-                                </span>
-                            </td>
-                            <td style="text-align: left;">
-                                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px;">
-                                    <a href="/tickets?project_id={{ $proj->id }}" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem;" title="عرض تذاكر هذا المشروع">
-                                        🎫 التذاكر
-                                    </a>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 130px;">كود المشروع</th>
+                    <th style="width: 200px;">اسم المشروع</th>
+                    <th style="width: 280px;">الوصف</th>
+                    <th style="width: 220px;">إحصائيات التذاكر</th>
+                    <th style="width: 120px;">تاريخ الإنشاء</th>
+                    <th style="width: 180px; text-align: left;">إجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($projects as $proj)
+                <tr>
+                    <td>
+                        <span style="font-family: 'JetBrains Mono', monospace; background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.3); padding: 4px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;">
+                            {{ $proj->code }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="font-weight: 800; color: #fff; font-size: 1rem;">
+                            {{ $proj->name }}
+                        </div>
+                    </td>
+                    <td style="color: var(--text-muted); font-size: 0.88rem; max-width: 300px;">
+                        {{ $proj->description ?: '— بدون وصف —' }}
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span style="background: rgba(255, 255, 255, 0.05); color: #e2e8f0; border: 1px solid var(--border-subtle); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
+                                إجمالي: {{ $proj->tickets_count }}
+                            </span>
+                            @if($proj->open_tickets_count > 0)
+                            <span style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
+                                {{ $proj->open_tickets_count }} مفتوحة
+                            </span>
+                            @endif
+                            @if($proj->resolved_tickets_count > 0)
+                            <span style="background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;">
+                                {{ $proj->resolved_tickets_count }} تم حلها
+                            </span>
+                            @endif
+                        </div>
+                    </td>
+                    <td>
+                        <span style="color: var(--text-muted); font-size: 0.82rem;">
+                            {{ $proj->created_at ? $proj->created_at->format('Y-m-d') : '—' }}
+                        </span>
+                    </td>
+                    <td style="text-align: left;">
+                        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px;">
+                            <a href="/tickets?project_id={{ $proj->id }}" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem;" title="عرض تذاكر هذا المشروع">
+                                🎫 التذاكر
+                            </a>
 
-                                    <button type="button" onclick="openEditProjectModal({{ $proj->id }}, '{{ addslashes($proj->name) }}', '{{ addslashes($proj->code) }}', '{{ addslashes($proj->description ?? '') }}')" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">
-                                        ✏️ تعديل
-                                    </button>
+                            <button type="button" onclick="openEditProjectModal({{ $proj->id }}, '{{ addslashes($proj->name) }}', '{{ addslashes($proj->code) }}', '{{ addslashes($proj->description ?? '') }}')" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">
+                                ✏️ تعديل
+                            </button>
 
-                                    <form action="/projects/{{ $proj->id }}/delete" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف مشروع ({{ $proj->name }})؟\nالتذاكر المرتبطة به ستظل محفوظة بأمان.')" style="margin: 0;">
-                                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                                        <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" title="حذف المشروع">
-                                            🗑️
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                            <form action="/projects/{{ $proj->id }}/delete" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف مشروع ({{ $proj->name }})؟\nالتذاكر المرتبطة به ستظل محفوظة بأمان.')" style="margin: 0;">
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" title="حذف المشروع">
+                                    🗑️
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
     @endif
 </div>
 
@@ -235,12 +235,12 @@
 </div>
 
 <script>
-function openEditProjectModal(id, name, code, desc) {
-    document.getElementById('edit-project-form').action = '/projects/' + id + '/update';
-    document.getElementById('edit-proj-name').value = name;
-    document.getElementById('edit-proj-code').value = code;
-    document.getElementById('edit-proj-desc').value = desc;
-    document.getElementById('edit-project-modal').style.display = 'flex';
-}
+    function openEditProjectModal(id, name, code, desc) {
+        document.getElementById('edit-project-form').action = '/projects/' + id + '/update';
+        document.getElementById('edit-proj-name').value = name;
+        document.getElementById('edit-proj-code').value = code;
+        document.getElementById('edit-proj-desc').value = desc;
+        document.getElementById('edit-project-modal').style.display = 'flex';
+    }
 </script>
 @endsection

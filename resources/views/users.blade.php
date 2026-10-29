@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'إدارة المستخدمين - Laravel Ticket')
+@section('title', 'إدارة المستخدمين - CodeFlow Ticket')
 
 @section('content')
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; margin-bottom: 2.25rem;">
@@ -52,83 +52,83 @@
             </thead>
             <tbody>
                 @foreach($users as $u)
-                    <tr>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 10px;">
-                                <div style="width: 36px; height: 36px; border-radius: 50%; background: {{ $u->role === 'admin' ? 'linear-gradient(135deg, #6366f1, #a855f7)' : 'linear-gradient(135deg, #0284c7, #38bdf8)' }}; color: #fff; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
-                                    {{ mb_substr($u->name, 0, 1) }}
-                                </div>
-                                <div>
-                                    <div style="font-weight: 800; color: #fff; font-size: 0.95rem;">
-                                        {{ $u->name }}
-                                        @if(auth()->id() === $u->id)
-                                            <span style="font-size: 0.7rem; background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 1px 6px; border-radius: 10px; margin-right: 4px;">(حسابك)</span>
-                                        @endif
-                                    </div>
-                                    <span style="font-size: 0.75rem; color: var(--text-muted);">ID: #{{ $u->id }}</span>
-                                </div>
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 36px; height: 36px; border-radius: 50%; background: {{ $u->role === 'admin' ? 'linear-gradient(135deg, #6366f1, #a855f7)' : 'linear-gradient(135deg, #0284c7, #38bdf8)' }}; color: #fff; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+                                {{ mb_substr($u->name, 0, 1) }}
                             </div>
-                        </td>
+                            <div>
+                                <div style="font-weight: 800; color: #fff; font-size: 0.95rem;">
+                                    {{ $u->name }}
+                                    @if(auth()->id() === $u->id)
+                                    <span style="font-size: 0.7rem; background: rgba(99, 102, 241, 0.2); color: #c7d2fe; padding: 1px 6px; border-radius: 10px; margin-right: 4px;">(حسابك)</span>
+                                    @endif
+                                </div>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">ID: #{{ $u->id }}</span>
+                            </div>
+                        </div>
+                    </td>
 
-                        <td>
-                            <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #cbd5e1;">
-                                {{ $u->email }}
-                            </span>
-                        </td>
+                    <td>
+                        <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: #cbd5e1;">
+                            {{ $u->email }}
+                        </span>
+                    </td>
 
-                        <td>
-                            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.85rem; color: #94a3b8;">
-                                {{ $u->phone ?: '— غير مسجل —' }}
-                            </span>
-                        </td>
+                    <td>
+                        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.85rem; color: #94a3b8;">
+                            {{ $u->phone ?: '— غير مسجل —' }}
+                        </span>
+                    </td>
 
-                        <td>
-                            @if($u->role === 'admin')
-                                <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);">
-                                    👑 مدير نظام
-                                </span>
-                            @else
-                                <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
-                                    👤 عميل مشروع
-                                </span>
-                            @endif
-                        </td>
+                    <td>
+                        @if($u->role === 'admin')
+                        <span class="badge" style="background: rgba(99, 102, 241, 0.15); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.35);">
+                            👑 مدير نظام
+                        </span>
+                        @else
+                        <span class="badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);">
+                            👤 عميل مشروع
+                        </span>
+                        @endif
+                    </td>
 
-                        <td>
-                            @if($u->project)
-                                <a href="/tickets?project_id={{ $u->project->id }}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; background: rgba(99, 102, 241, 0.12); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.25); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;">
-                                    📁 {{ $u->project->name }}
-                                </a>
-                            @else
-                                <span style="color: var(--text-dim); font-size: 0.82rem;">— كل المشاريع (مدير) —</span>
-                            @endif
-                        </td>
+                    <td>
+                        @if($u->project)
+                        <a href="/tickets?project_id={{ $u->project->id }}" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; background: rgba(99, 102, 241, 0.12); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.25); padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;">
+                            📁 {{ $u->project->name }}
+                        </a>
+                        @else
+                        <span style="color: var(--text-dim); font-size: 0.82rem;">— كل المشاريع (مدير) —</span>
+                        @endif
+                    </td>
 
-                        <td>
-                            <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: #e2e8f0; font-size: 0.9rem;">
-                                {{ $u->tickets()->count() }} تذاكر
-                            </span>
-                        </td>
+                    <td>
+                        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: #e2e8f0; font-size: 0.9rem;">
+                            {{ $u->tickets()->count() }} تذاكر
+                        </span>
+                    </td>
 
-                        <td style="text-align: left;">
-                            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px;">
-                                <!-- Edit User Button -->
-                                <button type="button" onclick="openEditUserModal({{ $u->id }}, '{{ addslashes($u->name) }}', '{{ addslashes($u->email) }}', '{{ addslashes($u->phone ?? '') }}', '{{ $u->role }}', '{{ $u->project_id ?? '' }}')" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">
-                                    ✏️ تعديل
+                    <td style="text-align: left;">
+                        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 6px;">
+                            <!-- Edit User Button -->
+                            <button type="button" onclick="openEditUserModal({{ $u->id }}, '{{ addslashes($u->name) }}', '{{ addslashes($u->email) }}', '{{ addslashes($u->phone ?? '') }}', '{{ $u->role }}', '{{ $u->project_id ?? '' }}')" class="btn btn-outline" style="padding: 5px 12px; font-size: 0.8rem; border-color: rgba(99, 102, 241, 0.4); color: #c7d2fe;">
+                                ✏️ تعديل
+                            </button>
+
+                            <!-- Delete User Button (not self) -->
+                            @if(auth()->id() !== $u->id)
+                            <form action="/users/{{ $u->id }}/delete" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم ({{ $u->name }})؟')" style="margin: 0;">
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" title="حذف المستخدم">
+                                    🗑️
                                 </button>
-
-                                <!-- Delete User Button (not self) -->
-                                @if(auth()->id() !== $u->id)
-                                    <form action="/users/{{ $u->id }}/delete" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف هذا المستخدم ({{ $u->name }})؟')" style="margin: 0;">
-                                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                                        <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.8rem;" title="حذف المستخدم">
-                                            🗑️
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
+                            </form>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
                 @endforeach
             </tbody>
         </table>
@@ -184,7 +184,7 @@
                     <select name="project_id" id="new-user-project">
                         <option value="" disabled selected>-- اختر المشروع --</option>
                         @foreach($projects as $proj)
-                            <option value="{{ $proj->id }}">{{ $proj->name }} ({{ $proj->code }})</option>
+                        <option value="{{ $proj->id }}">{{ $proj->name }} ({{ $proj->code }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -247,7 +247,7 @@
                     <select name="project_id" id="edit-user-project">
                         <option value="">-- بدون مشروع (أو اختر مشروع) --</option>
                         @foreach($projects as $proj)
-                            <option value="{{ $proj->id }}">{{ $proj->name }} ({{ $proj->code }})</option>
+                        <option value="{{ $proj->id }}">{{ $proj->name }} ({{ $proj->code }})</option>
                         @endforeach
                     </select>
                 </div>
@@ -262,24 +262,24 @@
 </div>
 
 <script>
-function toggleProjectSelect(role, wrapId) {
-    var wrap = document.getElementById(wrapId);
-    if (role === 'admin') {
-        wrap.style.opacity = '0.4';
-    } else {
-        wrap.style.opacity = '1';
+    function toggleProjectSelect(role, wrapId) {
+        var wrap = document.getElementById(wrapId);
+        if (role === 'admin') {
+            wrap.style.opacity = '0.4';
+        } else {
+            wrap.style.opacity = '1';
+        }
     }
-}
 
-function openEditUserModal(id, name, email, phone, role, projectId) {
-    document.getElementById('edit-user-form').action = '/users/' + id + '/update';
-    document.getElementById('edit-user-name').value = name;
-    document.getElementById('edit-user-email').value = email;
-    document.getElementById('edit-user-phone').value = phone;
-    document.getElementById('edit-user-role').value = role;
-    document.getElementById('edit-user-project').value = projectId;
-    toggleProjectSelect(role, 'edit-user-project-wrap');
-    document.getElementById('edit-user-modal').style.display = 'flex';
-}
+    function openEditUserModal(id, name, email, phone, role, projectId) {
+        document.getElementById('edit-user-form').action = '/users/' + id + '/update';
+        document.getElementById('edit-user-name').value = name;
+        document.getElementById('edit-user-email').value = email;
+        document.getElementById('edit-user-phone').value = phone;
+        document.getElementById('edit-user-role').value = role;
+        document.getElementById('edit-user-project').value = projectId;
+        toggleProjectSelect(role, 'edit-user-project-wrap');
+        document.getElementById('edit-user-modal').style.display = 'flex';
+    }
 </script>
 @endsection

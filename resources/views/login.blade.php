@@ -1,6 +1,6 @@
 @extends('layout')
 
-@section('title', 'تسجيل الدخول - Laravel Ticket')
+@section('title', 'تسجيل الدخول - CodeFlow Ticket')
 
 @section('content')
 <div style="max-width: 480px; margin: 2rem auto;">

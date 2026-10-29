@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Laravel Ticket System')</title>
+    <title>@yield('title', 'CodeFlow Ticket System')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -65,16 +65,20 @@
             width: 6px;
             height: 6px;
         }
+
         ::-webkit-scrollbar-track {
             background: rgba(6, 9, 17, 0.7);
         }
+
         ::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.15);
             border-radius: 4px;
         }
+
         ::-webkit-scrollbar-thumb:hover {
             background: rgba(99, 102, 241, 0.4);
         }
+
         * {
             scrollbar-width: thin;
             scrollbar-color: rgba(255, 255, 255, 0.15) rgba(6, 9, 17, 0.7);
@@ -244,12 +248,21 @@
             color: #ffffff;
         }
 
+        .account-switch-btn.impersonating {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: #f59e0b;
+            color: #fef08a;
+        }
+
         .account-menu {
             display: none;
             position: absolute;
             top: calc(100% + 8px);
             left: 0;
-            min-width: 260px;
+            min-width: 280px;
+            max-width: 320px;
+            max-height: 420px;
+            overflow-y: auto;
             background: #0f172a;
             border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 14px;
@@ -257,6 +270,15 @@
             padding: 8px;
             z-index: 100;
             backdrop-filter: blur(20px);
+        }
+
+        .account-menu::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .account-menu::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
         }
 
         .account-menu.open {
@@ -745,6 +767,18 @@
 </head>
 
 <body>
+    @if(session()->has('impersonated_by'))
+    <div style="background: linear-gradient(90deg, #b45309, #d97706); color: #ffffff; padding: 9px 24px; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 4px 14px rgba(0,0,0,0.4); position: relative; z-index: 1000; gap: 12px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="background: rgba(0,0,0,0.3); padding: 3px 10px; border-radius: 6px; font-size: 0.74rem; letter-spacing: 0.5px;">وضع المعاينة</span>
+            <span>أنت تتصفح النظام حالياً بحساب العميل: <strong style="color: #fef08a;">{{ auth()->user()->name }}</strong> @if(auth()->user()->project) (مشروع: {{ auth()->user()->project->name }}) @endif</span>
+        </div>
+        <a href="/switch-user-back" style="background: #0f172a; color: #fde047; padding: 6px 16px; border-radius: 8px; text-decoration: none; font-size: 0.82rem; font-weight: 800; border: 1px solid rgba(253, 224, 71, 0.4); display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">
+            <span>العودة لحساب الإدارة ↩</span>
+        </a>
+    </div>
+    @endif
+
     <header>
         <div class="container nav">
             <div style="display: flex; align-items: center; gap: 1.5rem; min-width: 0;">
@@ -755,7 +789,7 @@
                             <polyline points="22,6 12,13 2,6"></polyline>
                         </svg>
                     </div>
-                    <span>Laravel Ticket</span>
+                    <span>CodeFlow Ticket</span>
                     <span class="brand-badge">PRO</span>
                 </a>
 
@@ -792,42 +826,75 @@
 
             @if(auth()->check())
             <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-                <!-- Quick Account Switcher Dropdown -->
+                <!-- Quick Account Switcher Dropdown (Admins & Impersonators ONLY) -->
+                @if(!empty($canSwitchAccounts))
                 <div style="position: relative;" id="account-dropdown-wrap">
-                    <button type="button" onclick="toggleAccountMenu(event)" class="account-switch-btn" title="تبديل الحساب السريع لتجربة الصلاحيات">
+                    <button type="button" onclick="toggleAccountMenu(event)" class="account-switch-btn {{ session()->has('impersonated_by') ? 'impersonating' : '' }}" title="تبديل الحساب وتجربة الصلاحيات">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.5">
                             <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                         </svg>
-                        <span>{{ auth()->user()->isAdmin() ? 'مدير: ' . auth()->user()->name : 'عميل: ' . auth()->user()->name }}</span>
+                        <span>
+                            @if(session()->has('impersonated_by'))
+                            معاينة كعميل: {{ auth()->user()->name }}
+                            @else
+                            {{ auth()->user()->isAdmin() ? 'مدير: ' . auth()->user()->name : 'عميل: ' . auth()->user()->name }}
+                            @endif
+                        </span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                             <polyline points="6 9 12 15 18 9"></polyline>
                         </svg>
                     </button>
 
                     <div id="account-dropdown-menu" class="account-menu">
-                        <div class="account-menu-header">تبديل الحساب السريع (تجربة الصلاحيات)</div>
-                        <a href="/switch-user/1" class="account-menu-item {{ auth()->user()->id == 1 ? 'active' : '' }}">
-                            <div class="account-menu-avatar" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">أ</div>
-                            <div style="flex: 1;">
-                                <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">محمد ماهر</div>
+                        <div class="account-menu-header">حسابات الإدارة (Admin)</div>
+                        @foreach($switchAdmins as $adm)
+                        <a href="/switch-user/{{ $adm->id }}" class="account-menu-item {{ auth()->user()->id == $adm->id ? 'active' : '' }}">
+                            <div class="account-menu-avatar" style="background: linear-gradient(135deg, #4f46e5, #7c3aed);">
+                                {{ mb_substr($adm->name, 0, 1) }}
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-weight: 700; color: #fff; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $adm->name }}</div>
                                 <div style="font-size: 0.72rem; color: #a5b4fc;">👑 مدير النظام (كامل الصلاحيات)</div>
                             </div>
-                            @if(auth()->user()->id == 1)
+                            @if(auth()->user()->id == $adm->id)
                             <span style="color: #34d399; font-weight: 800; font-size: 0.9rem;">✓</span>
                             @endif
                         </a>
-                        <a href="/switch-user/3" class="account-menu-item {{ auth()->user()->id == 3 ? 'active' : '' }}">
-                            <div class="account-menu-avatar" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">م</div>
-                            <div style="flex: 1;">
-                                <div style="font-weight: 700; color: #fff; font-size: 0.85rem;">محمود علي</div>
-                                <div style="font-size: 0.72rem; color: #38bdf8;">👤 عميل (المتجر الإلكتروني)</div>
+                        @endforeach
+
+                        <div class="account-menu-header" style="margin-top: 8px;">العملاء الحقيقيون (Clients)</div>
+                        @forelse($switchClients as $cl)
+                        <a href="/switch-user/{{ $cl->id }}" class="account-menu-item {{ auth()->user()->id == $cl->id ? 'active' : '' }}">
+                            <div class="account-menu-avatar" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">
+                                {{ mb_substr($cl->name, 0, 1) }}
                             </div>
-                            @if(auth()->user()->id == 3)
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-weight: 700; color: #fff; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $cl->name }}</div>
+                                <div style="font-size: 0.72rem; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                    👤 عميل @if($cl->project) ({{ $cl->project->name }}) @else (بدون مشروع) @endif
+                                </div>
+                            </div>
+                            @if(auth()->user()->id == $cl->id)
                             <span style="color: #34d399; font-weight: 800; font-size: 0.9rem;">✓</span>
                             @endif
                         </a>
+                        @empty
+                        <div style="padding: 10px; font-size: 0.78rem; color: var(--text-muted); text-align: center;">
+                            لا يوجد عملاء مضافين حالياً
+                        </div>
+                        @endforelse
                     </div>
                 </div>
+                @else
+                <!-- Normal Client: Clean badge without switcher or admin access -->
+                <div style="display: inline-flex; align-items: center; gap: 7px; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); color: #7dd3fc; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;">
+                    <span style="display: inline-block; width: 7px; height: 7px; background: #38bdf8; border-radius: 50%;"></span>
+                    <span>عميل: {{ auth()->user()->name }}</span>
+                    @if(auth()->user()->project)
+                    <span style="opacity: 0.75; font-size: 0.74rem;">({{ auth()->user()->project->name }})</span>
+                    @endif
+                </div>
+                @endif
 
                 <!-- User Capsule (Links to Profile) -->
                 <a href="/profile" class="user-capsule" title="فتح الملف الشخصي وتعديل البيانات">
@@ -898,6 +965,7 @@
         </div>
     </footer>
 
+    @if(!empty($canSwitchAccounts))
     <script>
         function toggleAccountMenu(e) {
             e.stopPropagation();
@@ -915,6 +983,7 @@
             }
         });
     </script>
+    @endif
 </body>
 
 </html>
